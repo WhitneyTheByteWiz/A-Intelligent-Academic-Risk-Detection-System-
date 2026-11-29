@@ -1,3 +1,1 @@
-# Project Data
-
-This folder is reserved for future sample or application data. The current console application stores student records in memory only and does not read or write data files yet.
+Student data is saved in `data/students.txt` at runtime. See the project README for the on-disk format and loading behavior.

@@ -1,15 +1,16 @@
 package RiskDetectionAndAssessment;
 
 import java.util.Scanner;
+import java.util.StringJoiner;
 
 public class RiskAssessment {
 
     // Fields
-    double averageMark;
-    double attendance;
+    private final double averageMark;
+    private final double attendance;
 
     // Week 9: one array holds different rule objects (polymorphism).
-    private RiskRule[] rules = {
+    private final RiskRule[] rules = {
         new AcademicRiskRule(),
         new AttendanceRiskRule()
     };
@@ -51,14 +52,16 @@ public class RiskAssessment {
         );
     }
 
-    // Show how each rule rated the student.
-    public void explainRisk() {
-
-        for (int i = 0; i < rules.length; i++) {
-            System.out.println(
-                " - " + rules[i].describeResult(averageMark, attendance)
-            );
+    public String describeRules() {
+        StringJoiner details = new StringJoiner(System.lineSeparator());
+        for (RiskRule rule : rules) {
+            details.add(rule.describeResult(averageMark, attendance));
         }
+        return details.toString();
+    }
+
+    public void explainRisk() {
+        System.out.println(describeRules());
     }
 
     // Main method for testing

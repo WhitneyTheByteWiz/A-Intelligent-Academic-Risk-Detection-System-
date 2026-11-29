@@ -25,6 +25,14 @@ public class RiskAlertService {
         );
     }
 
+    public static void sendSimulatedAlert(Student student) {
+        Notifiable[] channels = {
+            new EmailNotification(student.getName()),
+            new SMSNotification(student.getName())
+        };
+        sendAlert(student, channels);
+    }
+
     public static void sendAlert(Student student, Notifiable[] channels) {
 
         String message = buildMessage(student);

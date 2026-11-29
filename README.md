@@ -1,101 +1,87 @@
 # Intelligent Academic Risk Detection System
 
-## Project overview
+CS 350 Object-Oriented Programming in Java · The Copperbelt University
 
-A Java console application developed for CS350 Object-Oriented Programming. It records student details, academic marks and attendance, calculates average marks, and applies rule-based criteria to display an academic risk level.
+This desktop application records student marks and attendance, calculates the average mark and applies two rules to identify the student's academic risk level.
 
-## Current capabilities
+## Run the packaged application
 
-- Add up to 10 student records during one run.
-- Validate student names, student numbers, marks and attendance input.
-- Reject duplicate student numbers.
-- Enter multiple marks and calculate the average.
-- Display all recorded students.
-- Select a student to view a risk assessment or full report.
-- Use separate classes for student, academic record, attendance record, menu, performance checking and risk assessment.
-- **Week 8:** `Student` inherits from `Person` and overrides `describe()`.
-- **Week 9:** risk is decided by `RiskRule` objects (abstract class with `AcademicRiskRule` and `AttendanceRiskRule`), and risk alerts are sent through the `Notifiable` interface (`EmailNotification`, `SMSNotification`; simulated output only).
-- **Week 10:** a Swing GUI (`Dashboard.RiskDashboard`) to add students, search by student number and send alerts.
+Extract the ZIP. Open a terminal in the extracted **Academic-Risk-Detection-System** folder. With Java 21 or newer installed, run:
 
-## Important current limitations
+```bash
+java -jar Academic-Risk-Detection-System.jar
+```
 
-- Student records are held in memory only. They are lost when the program exits.
-- `DataStorage`, `Storage.Main` and `CourseResult` remain placeholders. File/database storage has not been implemented.
-- The console app and the GUI each keep their own in-memory list, so students added in one are not visible in the other.
-- Email and SMS alerts are simulated (printed to the console); no message is really sent.
-- The current risk thresholds are development criteria, not approved institutional policy:
-  - HIGH RISK: average mark below 50 OR attendance below 60%.
-  - MODERATE RISK: attendance below 75%, provided the student is not high risk.
-  - LOW RISK: average mark at least 50 AND attendance at least 75%.
-- `RiskChecker` and `RiskAssessment` are both retained because both were part of the team's existing work. The main application uses `RiskAssessment` for its risk result.
+The Swing dashboard needs a desktop display. To run the console interface instead:
+
+```bash
+java -jar Academic-Risk-Detection-System.jar --console
+```
+
+## Use the dashboard
+
+1. Enter a name, a student number, comma-separated marks and an attendance percentage. Select **Add student**. Marks and attendance must be finite numbers from 0 through 100. Student numbers are unique, regardless of letter case.
+2. Search by student number or name, filter by risk level, or click a table column heading to sort. **Text view** opens a read-only list of the visible records.
+3. Select a student to see the overall risk and the academic and attendance rule results. Edit the details and select **Update student**, or select **Remove** and confirm. Choose **Clear form** to start a new record. Clearing the form keeps all student records.
+4. Select a student and click **Simulate alert** to preview notification text. The email and SMS implementations print simulated messages to the terminal.
+5. Click **Save records** to keep your changes. **Load records** reloads the saved snapshot. The app also loads at startup. A missing or invalid file produces a message and leaves the current records in memory.
+
+## File handling
+
+Both interfaces use `data/students.txt` relative to the terminal's working directory. Run them from the same folder to use the same file. Open one interface at a time when editing records. Each save replaces the previous snapshot. A failed load preserves the current list. A successful load replaces it, so loading twice does not duplicate students.
+
+The UTF-8 file has one record per line. Fields are separated by a pipe. Names and student numbers cannot contain a pipe or a line break.
+
+```text
+S101|Amina Banda|82.0|65.0,75.0
+```
+
+The fields are student number, name, attendance percentage and individual marks. To represent an average-only record, the fourth field may be written as `average=70.0`. A blank file represents an empty list.
+
+## Risk rules
+
+| Level | Development rule |
+| --- | --- |
+| High | Average mark below 50 or attendance below 60% |
+| Moderate | Average mark at least 50 and attendance from 60% up to, but below, 75% |
+| Low | Average mark at least 50 and attendance at least 75% |
+
+`RiskAssessment` uses the most severe outcome from the two rules. These thresholds are project criteria. Notification channels simulate delivery.
+
+## Build from source
+
+From the project folder with a Java 21 JDK installed:
+
+```bash
+javac -d out $(find src/src -name '*.java')
+java -cp out Dashboard.RiskDashboard
+java -cp out main
+```
+
+To rebuild the executable JAR:
+
+```bash
+jar --create --file Academic-Risk-Detection-System.jar --main-class Launch -C out .
+```
 
 ## Project structure
 
-```text
-src/src/
-├── main.java
-├── Academic/
-│   ├── AcademicPerformance.java
-│   ├── AcademicRecord.java
-│   ├── CourseResult.java
-│   └── PerformanceChecker.java
-├── Attendance/
-│   ├── AttendanceChecker.java
-│   └── AttendanceRecord.java
-├── Dashboard/
-│   ├── RiskDashboard.java        (Week 10 Swing GUI)
-│   └── SystemMenu.java
-├── Data/
-│   └── README.md
-├── Notification/                 (Week 9 interface)
-│   ├── Notifiable.java
-│   ├── EmailNotification.java
-│   ├── SMSNotification.java
-│   └── RiskAlertService.java
-├── RiskDetectionAndAssessment/
-│   ├── RiskAssessment.java
-│   ├── RiskChecker.java
-│   ├── RiskRule.java             (Week 9 abstract class)
-│   ├── AcademicRiskRule.java
-│   └── AttendanceRiskRule.java
-├── Storage/
-│   ├── DataStorage.java
-│   └── Main.java
-└── student/
-    ├── Person.java               (Week 8 parent class)
-    ├── Student.java
-    └── StudentValidation.java
-```
-
-## Compile and run (Fedora/Linux)
-
-Run these commands from the repository root:
-
-```bash
-javac -d out $(find src/src -name "*.java")
-java -cp out main                      # console application
-java -cp out Dashboard.RiskDashboard   # Swing GUI (needs a desktop display)
-```
-
-On Fedora, the GUI needs the full JDK/JRE package (for example `java-latest-openjdk-devel`), not only a `-headless` package.
-
-To remove generated build output:
-
-```bash
-rm -rf out
-```
-
-The project uses only the Java standard library. No external dependencies are required.
+| Location | Responsibility |
+| --- | --- |
+| `src/src/Dashboard/RiskDashboard.java` | Swing forms, table, filters, risk assessment display, and record actions |
+| `src/src/student/`, `Academic/`, `Attendance/` | Student and record classes, validation, and marks calculation |
+| `src/src/RiskDetectionAndAssessment/` | Abstract risk rule and concrete academic and attendance rules |
+| `src/src/Notification/` | Notification interface and simulated email and SMS |
+| `src/src/Storage/DataStorage.java` | Text file load and save |
+| `src/src/main.java` | Console interface |
+| `docs/mins/` | Project meeting minutes |
 
 ## Team
 
 | Name | Student number |
-|---|---:|
+| --- | ---: |
 | Whitney Jr Syulikwa | 23146553 |
 | Josephat Malichi | 22102578 |
 | Chris Mukubu | 23998614 |
 | Nokuthula Hakamata | 23144129 |
 | Kangwa Chewe | 23131264 |
-
-**Course:** CS350 - Object-Oriented Programming in Java
-**Status:** Under development
