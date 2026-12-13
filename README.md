@@ -67,9 +67,11 @@ src/src/
     └── StudentValidation.java
 ```
 
-## Compile and run (Fedora/Linux)
+## Compile and run
 
 Run these commands from the repository root:
+
+### Linux / macOS
 
 ```bash
 javac -d out $(find src/src -name "*.java")
@@ -77,12 +79,24 @@ java -cp out main                      # console application
 java -cp out Dashboard.RiskDashboard   # Swing GUI (needs a desktop display)
 ```
 
-On Fedora, the GUI needs the full JDK/JRE package (for example `java-latest-openjdk-devel`), not only a `-headless` package.
+### Windows (PowerShell)
+
+```powershell
+javac -d out @(Get-ChildItem -Recurse -Filter *.java -Path src/src | ForEach-Object { $_.FullName })
+java -cp out main                      # console application
+java -cp out Dashboard.RiskDashboard   # Swing GUI (needs a desktop display)
+```
+
+On Fedora, the GUI needs the full JDK/JRE package (for example `java-latest-openjdk-devel`), not only a `-headless` package. On Windows, install the JDK from [oracle.com/java](https://www.oracle.com/java/) or [adoptium.net](https://adoptium.net/).
 
 To remove generated build output:
 
 ```bash
 rm -rf out
+```
+
+```powershell
+Remove-Item -Recurse -Force out
 ```
 
 The project uses only the Java standard library. No external dependencies are required.
