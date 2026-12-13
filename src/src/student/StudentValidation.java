@@ -2,18 +2,19 @@ package student;
 
 // Overall objective of this code: Collect, Check, and Display student information.
 
-import java.util.Scanner;
-
 public class StudentValidation {
 
     // The validateStudent method
-    public static void validateStudent(String studentName, String studentNumber) {
+    // Returns true when both name and number are non-empty, false otherwise.
+    public static boolean validateStudent(String studentName, String studentNumber) {
 
-        if (studentName.isEmpty() || studentNumber.isEmpty()) {
+        if (studentName == null || studentName.isEmpty() || studentNumber == null || studentNumber.isEmpty()) {
             System.out.println("Student information is incomplete.");
-        } else {
-            displayStudent(studentName, studentNumber);
+            return false;
         }
+
+        displayStudent(studentName, studentNumber);
+        return true;
     }
 
     // The display method
@@ -27,7 +28,7 @@ public class StudentValidation {
     // Main method
     public static void main(String[] args) {
 
-        Scanner scanner = new Scanner(System.in);
+        java.util.Scanner scanner = new java.util.Scanner(System.in);
 
         System.out.print("Enter student name: ");
         String studentName = scanner.nextLine();
